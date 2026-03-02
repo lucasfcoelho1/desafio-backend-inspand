@@ -1,6 +1,7 @@
 using System.Reflection;
 using Domain.Interfaces;
 using Infrastructure.Data;
+using Infrastructure.Data.Repositories;
 using Infrastructure.Events;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -20,6 +21,7 @@ public static class InfrastructureConfiguration
         });
 
         services.AddScoped<IDomainEventHandler, DomainEventHandler>();
+        services.AddScoped<IBookRepository, BookRepository>();
 
         return services;
     }

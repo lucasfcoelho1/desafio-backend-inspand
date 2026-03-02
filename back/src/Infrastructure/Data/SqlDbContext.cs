@@ -1,4 +1,5 @@
 using System.Reflection;
+using Domain.Entities;
 using Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -11,6 +12,8 @@ public class SqlDbContext : DbContext
 
     public SqlDbContext(DbContextOptions<SqlDbContext> options, IDomainEventHandler domainEventService) : base(options)
         => _domainEventService = domainEventService;
+
+    public DbSet<Book> Books => Set<Book>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
