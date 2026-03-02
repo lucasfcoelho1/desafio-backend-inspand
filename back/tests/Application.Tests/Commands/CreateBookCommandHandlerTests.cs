@@ -1,5 +1,6 @@
 using Application.Books;
 using Application.Books.Commands;
+using Application.Common.Exceptions;
 using Domain.Entities;
 using Domain.Interfaces;
 using FluentAssertions;
@@ -46,7 +47,7 @@ public class CreateBookCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WhenDuplicateTitle_ThrowsInvalidOperationException()
+    public async Task Handle_WhenDuplicateTitle_ThrowsDuplicateBookTitleException()
     {
         var existingBook = new Book(ValidTitle(), ValidAuthor(), ValidDescription());
         var repository = Substitute.For<IBookRepository>();
@@ -57,7 +58,7 @@ public class CreateBookCommandHandlerTests
 
         var act = () => handler.Handle(command, CancellationToken.None);
 
-        await act.Should().ThrowAsync<InvalidOperationException>()
+        await act.Should().ThrowAsync<DuplicateBookTitleException>()
             .WithMessage("A book with this title already exists.");
         await repository.DidNotReceive().InsertAsync(Arg.Any<Book>());
     }

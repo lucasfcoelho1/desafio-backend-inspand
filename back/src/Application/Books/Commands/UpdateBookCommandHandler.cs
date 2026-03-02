@@ -1,4 +1,5 @@
 using Application.Books;
+using Application.Common.Exceptions;
 using Domain.Entities;
 using Domain.Interfaces;
 using MediatR;
@@ -22,7 +23,7 @@ public class UpdateBookCommandHandler : IRequestHandler<UpdateBookCommand, BookR
 
         var existingWithSameTitle = await _bookRepository.GetByTitleExceptAsync(request.Title, request.Id);
         if (existingWithSameTitle is not null)
-            throw new InvalidOperationException("A book with this title already exists.");
+            throw new DuplicateBookTitleException();
 
         book.Update(request.Title, request.Author, request.Description);
         if (!book.IsValid())

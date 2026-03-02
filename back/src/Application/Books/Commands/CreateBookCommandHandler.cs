@@ -1,4 +1,5 @@
 using Application.Books;
+using Application.Common.Exceptions;
 using Domain.Entities;
 using Domain.Interfaces;
 using MediatR;
@@ -18,7 +19,7 @@ public class CreateBookCommandHandler : IRequestHandler<CreateBookCommand, BookR
     {
         var existingBook = await _bookRepository.GetByTitleAsync(request.Title);
         if (existingBook is not null)
-            throw new InvalidOperationException("A book with this title already exists.");
+            throw new DuplicateBookTitleException();
 
         var book = Book.Create(request.Title, request.Author, request.Description);
         await _bookRepository.InsertAsync(book);
