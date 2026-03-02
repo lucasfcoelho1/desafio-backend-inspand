@@ -10,10 +10,13 @@ services:
         ports:
             - "1433:1433"
         volumes:
-            - C:\Users\Public\Docker\Volumes\INSPAND_MSSQL_2017:/var/opt/mssql/data
+            - inspand_mssql_data:/var/opt/mssql/data
         networks:
             - INSPAND-DOCKER-NETWORK
         
 networks: 
     INSPAND-DOCKER-NETWORK:
         driver: bridge
+
+volumes:
+    inspand_mssql_data:

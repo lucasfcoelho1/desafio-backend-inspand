@@ -18,7 +18,7 @@ public class Repository<TEntity> : IDisposable, IRepository<TEntity> where TEnti
     public virtual async Task InsertAsync(TEntity entity)
     {
         if (entity == null)
-            throw new ArgumentNullException("entity");
+            throw new ArgumentNullException(nameof(entity));
 
         entity.SetLastAction();
 
@@ -42,7 +42,7 @@ public class Repository<TEntity> : IDisposable, IRepository<TEntity> where TEnti
     public virtual async Task UpdateAsync(TEntity entity)
     {
         if (entity == null)
-            throw new ArgumentNullException("entity");
+            throw new ArgumentNullException(nameof(entity));
 
         entity.SetLastAction();
         DbSet.Update(entity);

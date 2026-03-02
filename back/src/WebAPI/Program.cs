@@ -1,3 +1,5 @@
+using Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCors(o => o.AddPolicy("MyPolicy", builder =>
@@ -6,6 +8,8 @@ builder.Services.AddCors(o => o.AddPolicy("MyPolicy", builder =>
             .AllowAnyMethod()
             .AllowAnyHeader();
 }));
+
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();
 
@@ -23,6 +27,7 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/", () => Results.Ok("API is healthy!"));
 app.UseHttpsRedirection();
 app.UseAuthorization();
+app.UseCors("MyPolicy");
 app.MapControllers();
 
 app.Run();
