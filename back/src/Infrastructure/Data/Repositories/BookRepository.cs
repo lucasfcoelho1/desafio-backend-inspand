@@ -23,4 +23,7 @@ public class BookRepository : Repository<Book>, IBookRepository
 
         return new PagedResult<Book>(items, page, pageSize, totalCount);
     }
+
+    public async Task<Book?> GetByTitleAsync(string title)
+        => await DbSet.AsNoTracking().FirstOrDefaultAsync(b => b.Title == title);
 }

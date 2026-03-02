@@ -1,4 +1,5 @@
 using System.Reflection;
+using Application.Books.Commands;
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Infrastructure.Data.Repositories;
@@ -18,6 +19,7 @@ public static class InfrastructureConfiguration
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+            cfg.RegisterServicesFromAssembly(typeof(CreateBookCommandHandler).Assembly);
         });
 
         services.AddScoped<IDomainEventHandler, DomainEventHandler>();
