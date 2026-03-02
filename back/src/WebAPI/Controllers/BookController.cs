@@ -1,19 +1,73 @@
+using Application.Books;
+using Application.Books.Commands;
+using Application.Books.Queries;
+using Application.Common;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/books")]
 public class BookController : ControllerBase
 {
-    [HttpGet()]
-    public IEnumerable<object> Get(uint page = 1, uint pageSize = 10)
+    private readonly IMediator _mediator;
+
+    public BookController(IMediator mediator)
     {
-        List<object> books = [];
+        _mediator = mediator;
+    }
 
-        for (int i = 0; i < 1000; i++)
-            books.Add(new { Id = i, Title = $"Book {i}", Author = $"Author {i}", description = $"Book {i} - Description {i}" });
+    [HttpGet]
+    [ProducesResponseType(typeof(PagedResult<BookResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<BookResponse>>> Get([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        var result = await _mediator.Send(new GetBooksQuery(page, pageSize));
+        return Ok(result);
+    }
 
-        return books.Skip((int)(page - 1) * (int)pageSize).Take((int)pageSize);
+    [HttpGet("{id:long}")]
+    [ProducesResponseType(typeof(BookResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<BookResponse>> GetById(long id)
+    {
+        var result = await _mediator.Send(new GetBookByIdQuery(id));
+        if (result is null)
+            return NotFound();
+        return Ok(result);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(BookResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<BookResponse>> Create([FromBody] CreateBookRequest request)
+    {
+        var command = new CreateBookCommand(request.Title, request.Author, request.Description);
+        var result = await _mediator.Send(command);
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    }
+
+    [HttpPut("{id:long}")]
+    [ProducesResponseType(typeof(BookResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<BookResponse>> Update(long id, [FromBody] UpdateBookRequest request)
+    {
+        var command = new UpdateBookCommand(id, request.Title, request.Author, request.Description);
+        var result = await _mediator.Send(command);
+        if (result is null)
+            return NotFound();
+        return Ok(result);
+    }
+
+    [HttpDelete("{id:long}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(long id)
+    {
+        var deleted = await _mediator.Send(new DeleteBookCommand(id));
+        if (!deleted)
+            return NotFound();
+        return NoContent();
     }
 }
