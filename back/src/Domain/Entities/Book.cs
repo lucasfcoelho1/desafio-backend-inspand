@@ -48,6 +48,13 @@ public class Book : Entity<Book>
         return book;
     }
 
+    public void Update(string title, string author, string description)
+    {
+        Title = title;
+        Author = author;
+        Description = description;
+    }
+
     public override bool IsValid()
     {
         ValidationResult = Validate(this);

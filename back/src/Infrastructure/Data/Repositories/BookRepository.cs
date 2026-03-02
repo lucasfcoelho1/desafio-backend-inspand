@@ -26,4 +26,7 @@ public class BookRepository : Repository<Book>, IBookRepository
 
     public async Task<Book?> GetByTitleAsync(string title)
         => await DbSet.AsNoTracking().FirstOrDefaultAsync(b => b.Title == title);
+
+    public async Task<Book?> GetByTitleExceptAsync(string title, long excludeId)
+        => await DbSet.AsNoTracking().FirstOrDefaultAsync(b => b.Title == title && b.Id != excludeId);
 }

@@ -1,3 +1,4 @@
+using Application;
 using Infrastructure;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ builder.Services.AddCors(o => o.AddPolicy("MyPolicy", builder =>
             .AllowAnyHeader();
 }));
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();

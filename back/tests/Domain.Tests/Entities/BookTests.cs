@@ -74,7 +74,7 @@ public class BookTests
     [Fact]
     public void IsValid_WhenTitleIsTooLong_ReturnsFalse()
     {
-        var title = Faker.Lorem.Paragraph()[..(MaxTitleLength + 1)];
+        var title = Faker.Lorem.Paragraph(10)[..(MaxTitleLength + 1)];
         var book = new Book(title, ValidAuthor(), ValidDescription());
 
         var result = book.IsValid();
@@ -115,7 +115,7 @@ public class BookTests
     [Fact]
     public void IsValid_WhenAuthorIsTooLong_ReturnsFalse()
     {
-        var author = Faker.Lorem.Paragraph()[..(MaxAuthorLength + 1)];
+        var author = Faker.Lorem.Paragraph(10)[..(MaxAuthorLength + 1)];
         var book = new Book(ValidTitle(), author, ValidDescription());
 
         var result = book.IsValid();
