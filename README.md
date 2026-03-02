@@ -1,51 +1,29 @@
-﻿# INSPAND Developers Exam - Full Stack
+# Documentação da Implementação
 
-## Visão Geral
+> **Nota**: Apenas o **backend** foi implementado. O frontend permanece como esqueleto/placeholder.
 
-Projeto de avaliação full-stack implementando uma plataforma de gerenciamento de livros com operações CRUD. Algumas funcionalidades foram intencionalmente deixadas não implementadas para você completar.
+## Stack
 
-## Stack Tecnológica
+- **.NET 10** com Clean Architecture (Domain, Application, Infrastructure, WebAPI)
+- **Entity Framework Core 10** + SQL Server
+- **MediatR** (CQRS)
+- **FluentValidation**
 
-### Backend
-- **.NET 10** (SDK 10.0.100)
-- **Clean Architecture** com 3 camadas:
-  - `Domain` - Lógica de negócio e entidades
-  - `Infrastructure` - Acesso a dados e serviços externos
-  - `WebAPI` - Endpoints HTTP e controllers
-- **Entity Framework Core 10** com SQL Server
-- **MediatR** para CQRS e eventos
-- **FluentValidation** para validação de domínio
+## Testes
+ - xUnit
+ - NSubistitute
+ - FluentAssertions
+ - Faker.Net
 
-### Frontend
-- **Vue 3.5.13** com Options API
-- **Vue Router 4.5.0** para roteamento
-- **Vite 6** como build tool
-- **ESLint** para qualidade de código
+## Como Rodar
 
-## Começando
-
-### Pré-requisitos
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Node.js](https://nodejs.org/) (v18+ recomendado)
-- SQL Server 2017+ (ou use Docker - veja abaixo)
-
-### Configuração do Banco de Dados
-
-**Opção 1: Docker (Recomendado)**
+### 1. Banco de dados (Docker)
 ```bash
 cd back
 docker-compose up -d
 ```
 
-Isso sobe o SQL Server 2017 em `localhost:1433`:
-- **Database**: `INSPAND_Exam`
-- **Usuário**: `sa`
-- **Senha**: `5Gi3re61sXehuSGxMqHX`
-
-**Opção 2: SQL Server Existente**
-Atualize a connection string em `back/src/WebAPI/appsettings.json` para apontar para sua instância.
-
-### Rodando o Backend
+### 2. Backend
 ```bash
 cd back
 dotnet restore
@@ -54,77 +32,133 @@ cd src/WebAPI
 dotnet run
 ```
 
-Backend roda em: `http://localhost:5240`
+API disponível em: `http://localhost:5015`
+Swagger UI: [http://localhost:5015/swagger/index.html](http://localhost:5015/swagger/index.html)
 
-### Rodando o Frontend
+#### Exemplos de requisição (curl)
+
+**Listar livros (com paginação)**
+`GET /api/v1/books?page=1&pageSize=10`
 ```bash
-cd front
-npm install
-npm run dev
+curl -X GET "http://localhost:5015/api/v1/books?page=1&pageSize=10"
+```
+*Resposta esperada (200):*
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "Título do Livro",
+      "author": "Nome do Autor",
+      "description": "Descrição do livro.",
+      "createdDate": "2025-03-02T19:00:00Z",
+      "lastUpdatedDate": null
+    }
+  ],
+  "page": 1,
+  "pageSize": 10,
+  "totalCount": 1,
+  "totalPages": 1
+}
 ```
 
-Frontend roda em: `http://localhost:5173`
+**Obter livro por ID**
+`GET /api/v1/books/{id}`
+```bash
+curl -X GET "http://localhost:5015/api/v1/books/1"
+```
+*Resposta esperada (200):*
+```json
+{
+  "id": 1,
+  "title": "Título do Livro",
+  "author": "Nome do Autor",
+  "description": "Descrição do livro.",
+  "createdDate": "2025-03-02T19:00:00Z",
+  "lastUpdatedDate": null
+}
+```
+*404* se o livro não existir.
 
-Chamadas à API em `/api/*` são automaticamente redirecionadas para o backend.
+**Criar livro**
+`POST /api/v1/books`
+```bash
+curl -X POST "http://localhost:5015/api/v1/books" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Dom Quixote de La Mancha","author":"Miguel de Cervantes","description":"Clássico da literatura espanhola sobre as aventuras do cavaleiro da triste figura."}'
+```
+*Resposta esperada (201):* mesmo formato de `BookResponse` acima.
+*400* em validação (título/autor/descrição inválidos).
+*409* se o título já existir.
 
-## O Desafio
+**Atualizar livro**
+`PUT /api/v1/books/{id}`
+```bash
+curl -X PUT "http://localhost:5015/api/v1/books/1" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Dom Quixote de La Mancha","author":"Miguel de Cervantes","description":"Descrição atualizada do livro."}'
+```
+*Resposta esperada (200):* `BookResponse` atualizado.
+*400* em validação. *404* se não existir. *409* se outro livro já tiver o título.
 
-Construir um sistema de gerenciamento de livros com operações CRUD completas.
-
-### Histórias de Usuário
-
-**Como administrador, desejo:**
-- Visualizar uma lista de todos os livros na home page (com paginação)
-- Criar novos livros
-- Editar livros existentes
-- Excluir livros
-
-### Campos Obrigatórios
-
-Cada livro deve ter:
-- **Título** (10-100 caracteres)
-- **Autor** (10-100 caracteres)
-- **Descrição** (máximo 1024 caracteres)
-
-### Regras de Validação
-
-- ❌ Não permitir títulos duplicados (exibir mensagem de erro)
-- ❌ Título deve ter entre 10-100 caracteres (exibir mensagem de validação)
-- ❌ Autor deve ter entre 10-100 caracteres (exibir mensagem de validação)
-- ❌ Descrição deve ter no máximo 1024 caracteres (exibir erro quando exceder)
-
-### Bônus (Opcional)
-
-Disparar um evento de domínio para enviar um e-mail para `developers@inspand.com.br` quando um livro for criado.
-
-> **Observação**: Apenas implemente o disparo do evento - não é necessário implementar o envio real do e-mail. O `IEmailService` já está preparado.
-
-## Feedback Esperado
-
-Junto com sua implementação, forneça seu entendimento sobre a arquitetura:
-
-1. **Qual o papel da camada Domain?**
-2. **Qual o papel da camada Infrastructure?**
-3. **Qual o papel da camada WebAPI?**
-4. **Aponte um ponto de melhoria** que considere relevante para o projeto.
-
-## Tempo Limite
-
-Você tem **5 horas** para completar o desafio e fornecer o feedback.
-
-## O Que Avaliamos
-
-- ✅ Qualidade e organização do código
-- ✅ Entendimento dos princípios de Clean Architecture
-- ✅ Implementação de validações
-- ✅ Design da API
-- ✅ Integração Frontend/Backend
-- ✅ Seu feedback e insights
-
-**Não se preocupe se não conseguir finalizar tudo** - valorizamos qualidade acima de conclusão e queremos ver como você aborda problemas.
+**Excluir livro**
+`DELETE /api/v1/books/{id}`
+```bash
+curl -X DELETE "http://localhost:5015/api/v1/books/1"
+```
+*Resposta esperada (204):* sem corpo.
+*404* se o livro não existir.
 
 ---
 
-**Boa sorte!** 🚀
+## O Que Foi Implementado
 
-*Powered by INSPAND Developers*
+| Requisito | Implementação |
+|-----------|----------------|
+| CRUD de livros | Endpoints REST em `BookController` |
+| Paginação na listagem | `GetBooksQuery` com `page` e `pageSize` |
+| Validação (título 10–100, autor 10–100, descrição ≤1024) | FluentValidation em `CreateBookValidator` e `UpdateBookValidator` |
+| Títulos duplicados | `DuplicateBookTitleException` + checagem em Create/Update |
+| Evento de domínio ao criar livro | `BookCreatedEvent` → `BookCreatedEventHandler` (envio simulado para developers@inspand.com.br) |
+
+---
+
+## Decisões e Raciocínio
+
+### 1. Validação em duas camadas
+- **Application (FluentValidation)**: valida requests antes de chegar ao handler; mensagens claras e retorno HTTP 400.
+- **Domain (Book)**: validação no construtor/`Update` para garantir invariantes; exceção se regras forem violadas internamente.
+
+### 2. Título duplicado como exceção de domínio
+- `DuplicateBookTitleException` na camada Application.
+- Checagem no handler (não no repositório) para manter regra de negócio explícita.
+- Middleware retorna HTTP 409 (Conflict) com mensagem específica.
+
+### 3. Eventos de domínio via MediatR
+- `Book.Create()` adiciona `BookCreatedEvent` à lista de eventos da entidade.
+- `SqlDbContext.SaveChangesAsync` dispara os eventos após o commit.
+- `DomainEventHandler` publica via MediatR; `BookCreatedEventHandler` consome e chama `IEmailService` (mock).
+
+### 4. Middleware de exceções
+- Tratamento centralizado: `ValidationException` → 400, `DuplicateBookTitleException` → 409, genéricas → 500.
+- Respostas em formato ProblemDetails (RFC 7807).
+
+### 5. CQRS com MediatR
+- Queries e Commands separados; handlers focados em uma responsabilidade.
+- Pipeline de validação (`ValidationBehavior`) executa antes dos handlers.
+
+### 6. Paginação
+- `PagedResult<T>` com `Items`, `Page`, `PageSize`, `TotalCount`, `TotalPages`.
+- Reutilizável para outras entidades.
+
+---
+
+## Melhorias Futuras
+
+- **Remover lógicas de validação duplicada**: Unificar regras entre Domain (Book) e Application (CreateBookValidator/UpdateBookValidator) para evitar redundância e divergência.
+- **Tornar IEmailService assíncrono**: Alterar `SendEmail` para `SendEmailAsync` e retornar `Task`, permitindo operações I/O não bloqueantes.
+- **Frontend**: Implementar UI completa (Vue 3) com listagem, formulários de criação/edição e exclusão de livros.
+- **Busca e filtros**: Adicionar query params para filtrar por título/autor na listagem.
+- **Cache**: Cache de leitura para `GetBooks` e `GetBookById` (ex.: Redis ou in-memory) em cenários de alta carga.
+- **Autenticação**: Proteger endpoints com JWT ou OAuth para cenários multi-usuário.
+- **Testes de integração**: Testes E2E dos endpoints via `WebApplicationFactory`.

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace WebAPI.Controllers;
 
 [ApiController]
-[Route("api/books")]
+[Route("api/v1/books")]
 public class BookController : ControllerBase
 {
     private readonly IMediator _mediator;
